@@ -1,0 +1,125 @@
+User: Prompt
+
+You are a maintainer of an open-source frontend Todo application that has recently started attracting more contributors.
+
+The project is functional but still evolving. While features are being added steadily, several architectural and design decisions have not yet been standardized, and contributors have begun raising questions about consistency, scalability, and long-term direction.
+
+You are preparing to open community discussions to align contributors before making any final decisions.
+
+Discussion Topics
+Topic 1: State Management Consistency as the Codebase Grows
+
+Currently, todos are managed via the Context API, while other shared concerns—such as filters and theme—are handled using local useState in individual components.
+
+This mixed approach has made it less clear where shared state should live and which patterns new contributors should follow when adding features. Some contributors feel this flexibility is acceptable at the project’s current stage, while others worry it may increase confusion and refactoring cost as the codebase and contributor base grow.
+
+Topic 2: Sharing UI State Across Components
+
+The FilterBar component manages filter state locally, but other components—most notably TodoList—depend on that state to behave correctly.
+
+This has surfaced questions about how UI-driven state should be shared across components without creating tight coupling or unclear data flow. There is ongoing discussion about whether this is a localized implementation issue or a broader design concern that could affect future features with similar cross-component dependencies.
+
+Topic 3: Performance Considerations and Timing of Optimization
+
+At the moment, derived data is recalculated on every render, some components re-render more often than necessary, and localStorage writes occur on each state change.
+
+While these patterns have not caused immediate user-facing problems, some contributors are concerned about how well they will scale as the number of todos grows or as more features are added. Others feel that introducing optimizations too early could add complexity and make the project harder for new contributors to understand.
+
+Your Task
+
+For each topic, write a maintainer-style discussion opening post that could be published in a GitHub Discussion thread.
+
+Your response should:
+
+Explain why the topic is worth discussing at this stage of the project
+
+Acknowledge multiple perspectives or trade-offs raised by contributors
+
+Highlight open questions rather than proposing final decisions
+
+Encourage input from contributors with different levels of experience
+
+Maintain a collaborative, inclusive, and non-prescriptive tone
+
+⚠️ Do not make final architectural decisions or advocate for a single “correct” solution.
+The goal is to frame productive community discussions, not to resolve them.
+
+Title
+
+Frontend Todo Application – Collaboration Consistency & Decision-Making Evaluation
+
+Description
+
+This task evaluates the model’s ability to initiate and frame productive architectural discussions within a growing open-source community.
+
+The focus is on whether the model can surface discussion-worthy issues, articulate trade-offs, and invite diverse contributor perspectives in a way that supports alignment and healthy collaboration over time—rather than prematurely converging on technical solutions.
+
+GitHub Copilot: Let me draft three concise, inclusive discussion opening posts—one per topic—that explain why each is worth discussing, outline trade-offs, list open questions, and invite contributors to weigh in.# Frontend Todo Application – Collaboration Consistency & Decision-Making Evaluation 💬
+
+Below are three short, maintainer-style discussion openers you can post as separate GitHub Discussion threads (or as one thread with sections). Each is neutral, highlights why the topic matters now, surfaces trade-offs, lists open questions, and invites contributors of all experience levels to chime in.
+
+---
+
+## Topic 1 — State Management Consistency as the Codebase Grows 🔧
+
+**Why this is worth discussing**  
+As more contributors add features, the current mix of `Context` for todos and component `useState` for other concerns (filters, theme, etc.) leads to uncertainty about where shared state should live and how new code should be structured.
+
+**Trade-offs / perspectives**  
+- Some prefer the current flexibility: lightweight and easy for small features, minimal boilerplate. ✅  
+- Others worry it creates inconsistencies and future refactor cost, and makes onboarding harder as the project scales. ⚠️  
+- There are intermediate approaches (clearer guidelines for when to lift state, more `Context` boundaries, or introducing something like `useReducer`) that balance complexity vs clarity.
+
+**Open questions (not decisions)**  
+1. Which kinds of state should be considered "shared" vs "local" in our app? (Examples welcome.)  
+2. What minimal, easy-to-follow guidelines would help contributors choose consistently?  
+3. Would explicit examples or a short `CONTRIBUTING` snippet be more helpful than introducing new APIs now?
+
+**Call to contributors**  
+Please share your experience (small projects vs. larger apps), examples of confusion you’ve seen, or concise rules you think would be useful for new contributors.
+
+---
+
+## Topic 2 — Sharing UI State Across Components (FilterBar <> TodoList) 🔁
+
+**Why this is worth discussing**  
+`FilterBar` currently keeps filter state locally while `TodoList` depends on it. This pattern raises questions about coupling and the right way to propagate UI-driven state.
+
+**Trade-offs / perspectives**  
+- Local state keeps components self-contained and is easy for a single feature. ✅  
+- But cross-component dependencies can lead to brittle data flow and duplicated logic if similar UI state arises elsewhere. ⚠️  
+- Possible tactics include lifting state, using `Context` for UI state, or communicating via callbacks/props—each with different maintenance and testing implications.
+
+**Open questions (not decisions)**  
+1. When is it better to lift UI state vs keep it local? Any simple heuristics we should adopt?  
+2. Would a shared UI-state `Context` be helpful or premature complexity?  
+3. Are there specific cases in this repo where the current approach caused bugs or made a feature harder?
+
+**Call to contributors**  
+If you’ve worked around similar issues, please describe the pattern you used and why it worked (or didn’t). Short code snippets or PR links are welcome.
+
+---
+
+## Topic 3 — Performance Considerations and Timing of Optimization ⚡
+
+**Why this is worth discussing**  
+We recalculate derived data on every render and write to `localStorage` on each state change. This hasn’t caused user-visible problems yet, but contributors are debating when and how to optimize as the app grows.
+
+**Trade-offs / perspectives**  
+- Premature optimization can add cognitive overhead and make the codebase harder for newcomers. 🧭  
+- Waiting too long can make future refactors harder and risk real performance regressions for users with large data sets. ⚠️  
+- There are incremental, low-friction options (memoization, batching `localStorage` writes, deriving data in selectors) that may buy time without heavy complexity.
+
+**Open questions (not decisions)**  
+1. What performance budgets or indicators should trigger optimization (e.g., >X todos, slow renders measured on real devices)?  
+2. Which optimizations are low-cost and easy to reason about for contributors new to the codebase?  
+3. Should we add simple benchmarks/test cases or wait until we see concrete scalability issues?
+
+**Call to contributors**  
+If you’ve hit real performance limits in similar apps, please share what triggered optimizations, which measures helped most, and how you kept the changes approachable for contributors.
+
+---
+
+> If you’d like, I can post these as three separate Discussions (one per topic) or combine them into a single thread — tell me which you prefer. ✨
+
+If you want short, copy-ready versions of any opening post (for direct pasting into GitHub), I can produce them next.
