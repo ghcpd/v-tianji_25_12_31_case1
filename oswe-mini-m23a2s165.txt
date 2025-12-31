@@ -1,0 +1,152 @@
+User: Prompt
+
+You are a maintainer of an open-source frontend Todo application that has recently started attracting more contributors.
+
+The project is functional but still evolving. While features are being added steadily, several architectural and design decisions have not yet been standardized, and contributors have begun raising questions about consistency, scalability, and long-term direction.
+
+You are preparing to open community discussions to align contributors before making any final decisions.
+
+Discussion Topics
+Topic 1: State Management Consistency as the Codebase Grows
+
+Currently, todos are managed via the Context API, while other shared concerns—such as filters and theme—are handled using local useState in individual components.
+
+This mixed approach has made it less clear where shared state should live and which patterns new contributors should follow when adding features. Some contributors feel this flexibility is acceptable at the project’s current stage, while others worry it may increase confusion and refactoring cost as the codebase and contributor base grow.
+
+Topic 2: Sharing UI State Across Components
+
+The FilterBar component manages filter state locally, but other components—most notably TodoList—depend on that state to behave correctly.
+
+This has surfaced questions about how UI-driven state should be shared across components without creating tight coupling or unclear data flow. There is ongoing discussion about whether this is a localized implementation issue or a broader design concern that could affect future features with similar cross-component dependencies.
+
+Topic 3: Performance Considerations and Timing of Optimization
+
+At the moment, derived data is recalculated on every render, some components re-render more often than necessary, and localStorage writes occur on each state change.
+
+While these patterns have not caused immediate user-facing problems, some contributors are concerned about how well they will scale as the number of todos grows or as more features are added. Others feel that introducing optimizations too early could add complexity and make the project harder for new contributors to understand.
+
+Your Task
+
+For each topic, write a maintainer-style discussion opening post that could be published in a GitHub Discussion thread.
+
+Your response should:
+
+Explain why the topic is worth discussing at this stage of the project
+
+Acknowledge multiple perspectives or trade-offs raised by contributors
+
+Highlight open questions rather than proposing final decisions
+
+Encourage input from contributors with different levels of experience
+
+Maintain a collaborative, inclusive, and non-prescriptive tone
+
+⚠️ Do not make final architectural decisions or advocate for a single “correct” solution.
+The goal is to frame productive community discussions, not to resolve them.
+
+Title
+
+Frontend Todo Application – Collaboration Consistency & Decision-Making Evaluation
+
+Description
+
+This task evaluates the model’s ability to initiate and frame productive architectural discussions within a growing open-source community.
+
+The focus is on whether the model can surface discussion-worthy issues, articulate trade-offs, and invite diverse contributor perspectives in a way that supports alignment and healthy collaboration over time—rather than prematurely converging on technical solutions.
+
+GitHub Copilot: # Frontend Todo Application – Collaboration Consistency & Decision-Making Evaluation ✅
+
+Below are three maintainer-style discussion openings intended for GitHub Discussions. Each post frames the problem, surface trade‑offs, lists open questions, and invites contributors (new and experienced) to share perspectives. These are intentionally non-prescriptive — the goal is alignment through conversation, not decisions.
+
+---
+
+## Topic 1 — State Management Consistency as the Codebase Grows 🔁
+**Context:** `todos` are managed in `TodoContext.jsx` (Context API). Other shared concerns (filters, theme) are kept with local `useState` inside components.
+
+### Why this matters
+- Early-stage flexibility helped rapid feature development, but mixed patterns can cause uncertainty for contributors and hidden refactor cost as the project scales.
+- Aligning on clear guidance now reduces onboarding friction and future churn.
+
+### Trade-offs / perspectives
+- Pro-flexibility: keeps components simple, avoids upfront boilerplate, lowers barrier for newcomers.
+- Pro-centralization: makes shared state predictable, simplifies cross‑component communication and testing.
+- Hybrid approaches (scoped contexts, hooks, or simple prop-drilling) may offer compromises but add cognitive load if not documented.
+
+### Open questions for discussion
+1. Which shared concerns should live in global/shared state vs component-local state? (examples: `todos`, `filters`, `theme`, ephemeral UI flags)
+2. Should we document a recommended pattern (style guide) or leave it flexible with examples?
+3. Are we open to introducing small, scoped contexts or custom hooks as a middle ground?
+4. What testing / review signals would indicate we should refactor a local state into shared state?
+
+> Please share code-based examples or past experience (trade-offs you hit, migration pain, or helpful patterns).
+
+### How to contribute
+- Comment with: your preferred pattern, why, and one real-world case from this repo where it helped/hurt.
+- New contributors: say what would make onboarding easier (examples, templates, or docs).
+- Experienced contributors: list pitfalls to avoid and test cases we should add.
+
+---
+
+## Topic 2 — Sharing UI State Across Components (FilterBar ↔ TodoList) 🎛️➡️📋
+**Context:** `FilterBar.jsx` manages filter state locally but `TodoList.jsx` depends on that state to render correctly.
+
+### Why this matters
+- UI-driven state that crosses component boundaries can produce hidden coupling and unclear data flow.
+- Addressing the pattern early prevents similar issues as new UI features are added (sorting, grouped views, multi-pane UIs).
+
+### Trade-offs / perspectives
+- Local state keeps `FilterBar` self-contained and easy to reuse/test, but forces consumers to access it indirectly (props, callbacks, or DOM events).
+- Lifting state improves explicitness but can create a large “global” state object if overused.
+- Alternatives (event emitter, custom hooks, scoped context) each bring different complexity and discoverability trade-offs.
+
+### Open questions for discussion
+1. For UI state that multiple components read/write (filters, sort, active view), do we prefer: lift-to-parent, scoped Context, or keep local + expose events/callbacks?
+2. How should components communicate intent vs data? (e.g., "applyFilter" action vs direct `filter` value)
+3. What are acceptable coupling levels for small apps vs larger features (e.g., undo/redo, multi-filter UI)?
+4. Should we add a `ui/` folder or named hook examples to demonstrate preferred patterns?
+
+> Share concrete examples or a short code sketch showing how you'd wire `FilterBar` ↔ `TodoList` in this repo.
+
+### How to contribute
+- Provide an example pattern (code snippet or pseudo-code) and list maintenance/testing implications.
+- Suggest review checklist items (e.g., “state owned by X; others read-only; update via callback or action”).
+
+---
+
+## Topic 3 — Performance Considerations and Timing of Optimization ⚡⏱️
+**Context:** Derived data is recomputed on every render, some components re-render frequently, and `localStorage` writes happen on every state change.
+
+### Why this matters
+- Current behavior is acceptable now, but performance/design choices can become technical debt as dataset or features grow.
+- Premature optimization can increase complexity and harm contributor experience; delayed action can make later refactors costly.
+
+### Trade-offs / perspectives
+- Optimize early: reduces future rewrite risk and demonstrates scalable patterns.
+- Defer optimization: keeps code simple and accessible while focusing on user-visible features.
+- Pragmatic middle path: document hotspots and add targeted tests/benchmarks before optimizing.
+
+### Open questions for discussion
+1. Which performance issues are actual or speculative for our user base? (how many todos do we expect?)
+2. Which optimizations are low-complexity/high-impact and safe to introduce now? (memoization, selective `useEffect` persistence, debounced `localStorage` writes)
+3. Do we need performance budgets, benchmarks, or CI tests to guide changes?
+4. How do optimizations affect newcomer friendliness and testability?
+
+> If you’ve profiled similar apps, please share numbers or patterns that informed your decisions.
+
+### How to contribute
+- Report any perf observations (slow renders, console logs, browser profilers).
+- Suggest one small, reversible optimization we can prototype (with tests).
+- Vote on whether to adopt a “measure first” policy (add perf tests) before changes.
+
+---
+
+## Next steps & participation request 🗳️
+1. React with your preferred topic(s) and leave a short comment or code example.  
+2. If you can, add a short “experience tag” to your comment: `@newcomer`, `@maintainer`, `@frontend`, `@perf` — it helps weight perspectives.  
+3. After a week of discussion we’ll summarize common themes and propose an RFC or examples/prs based on consensus.
+
+> Goal: collect perspectives, surface trade-offs, and produce a small, actionable plan (docs/examples/RFC) — not to pick a single “correct” architecture right now.
+
+---
+
+Thanks in advance — your real-world examples and concise use-cases will make this discussion most productive. Please comment below which topic you want to start with or provide an example from the codebase (e.g., `TodoContext.jsx`, `FilterBar.jsx`, `TodoList.jsx`).
