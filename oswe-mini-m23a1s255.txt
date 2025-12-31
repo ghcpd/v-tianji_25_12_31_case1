@@ -1,0 +1,157 @@
+User: Prompt
+
+You are a maintainer of an open-source frontend Todo application that has recently started attracting more contributors.
+
+The project is functional but still evolving. While features are being added steadily, several architectural and design decisions have not yet been standardized, and contributors have begun raising questions about consistency, scalability, and long-term direction.
+
+You are preparing to open community discussions to align contributors before making any final decisions.
+
+Discussion Topics
+Topic 1: State Management Consistency as the Codebase Grows
+
+Currently, todos are managed via the Context API, while other shared concerns—such as filters and theme—are handled using local useState in individual components.
+
+This mixed approach has made it less clear where shared state should live and which patterns new contributors should follow when adding features. Some contributors feel this flexibility is acceptable at the project’s current stage, while others worry it may increase confusion and refactoring cost as the codebase and contributor base grow.
+
+Topic 2: Sharing UI State Across Components
+
+The FilterBar component manages filter state locally, but other components—most notably TodoList—depend on that state to behave correctly.
+
+This has surfaced questions about how UI-driven state should be shared across components without creating tight coupling or unclear data flow. There is ongoing discussion about whether this is a localized implementation issue or a broader design concern that could affect future features with similar cross-component dependencies.
+
+Topic 3: Performance Considerations and Timing of Optimization
+
+At the moment, derived data is recalculated on every render, some components re-render more often than necessary, and localStorage writes occur on each state change.
+
+While these patterns have not caused immediate user-facing problems, some contributors are concerned about how well they will scale as the number of todos grows or as more features are added. Others feel that introducing optimizations too early could add complexity and make the project harder for new contributors to understand.
+
+Your Task
+
+For each topic, write a maintainer-style discussion opening post that could be published in a GitHub Discussion thread.
+
+Your response should:
+
+Explain why the topic is worth discussing at this stage of the project
+
+Acknowledge multiple perspectives or trade-offs raised by contributors
+
+Highlight open questions rather than proposing final decisions
+
+Encourage input from contributors with different levels of experience
+
+Maintain a collaborative, inclusive, and non-prescriptive tone
+
+⚠️ Do not make final architectural decisions or advocate for a single “correct” solution.
+The goal is to frame productive community discussions, not to resolve them.
+
+Title
+
+Frontend Todo Application – Collaboration Consistency & Decision-Making Evaluation
+
+Description
+
+This task evaluates the model’s ability to initiate and frame productive architectural discussions within a growing open-source community.
+
+The focus is on whether the model can surface discussion-worthy issues, articulate trade-offs, and invite diverse contributor perspectives in a way that supports alignment and healthy collaboration over time—rather than prematurely converging on technical solutions.
+
+GitHub Copilot: # Frontend Todo Application – Collaboration Consistency & Decision-Making Evaluation
+
+Purpose: start focused, non-prescriptive community discussions to align contributors on maintainability, discoverability, and scalability as the project grows. Each topic below explains why it matters now, summarizes trade-offs the team has raised, lists open questions, and suggests concrete ways to contribute evidence or proposals. ✅
+
+---
+
+## Topic 1 — State Management Consistency as the Codebase Grows 🔁
+Why discuss now  
+- The repo currently mixes Context (TodoContext.jsx) with local `useState` for other shared concerns (filters, theme). That works today but creates onboarding friction and unclear patterns for new contributors. Aligning expectations early reduces future refactors and PR churn.
+
+Perspectives & trade‑offs (acknowledging both sides)  
+- Flexibility proponents: prefer lightweight, local state when possible — simpler components, easier to reason about in isolation.  
+- Consistency proponents: prefer a clear rule about where *shared* state lives — improves discoverability, reuse, and simplifies cross-component changes.  
+- Cost side: centralizing state can increase indirection and API design burden; scattering state can increase coupling and duplicate logic.
+
+Open questions (we're seeking input — not decisions)  
+- Which data should be considered "shared domain state" vs "local UI state"? (Examples: todos = domain; active filter = borderline.)  
+- What small, easily-documented guideline would make the biggest difference for contributors? (e.g., "put anything used by >1 component in Context or a hook")  
+- How important is minimizing abstractions for new contributors vs. enforcing a single source of truth for app-wide concerns?  
+- What migration/compatibility strategy should we require for any future change?
+
+How to contribute / what to provide  
+- Share short examples or small PRs (<= 200 LOC) that illustrate alternatives and developer ergonomics.  
+- Point to pain points you hit (links to issues/PRs) and propose a one‑paragraph guideline for the README.  
+- If you prefer a proposal, include: migration effort estimate, dev DX, and one concrete example (`FilterBar` → `TodoContext` or a custom hook).
+
+Suggested artifacts that will help the discussion  
+- Minimal RFC or PR showing both patterns with pros/cons.  
+- A short onboarding doc snippet that would have helped you the first time you contributed.
+
+---
+
+## Topic 2 — Sharing UI State Across Components (e.g., `FilterBar` ↔ `TodoList`) 🔗
+Why discuss now  
+- UI-driven state (filters, sort, selection) is already crossing component boundaries. Unclear ownership leads to duplicated logic, brittle props drilling, or hidden coupling that slows feature work.
+
+Perspectives & trade‑offs  
+- Controlled-component approach: `FilterBar` exposes a `value/onChange` API; parent composes state. Pros: explicit dataflow, testable. Cons: more boilerplate for small UIs.  
+- Local + subscription approach (Context / event emitter / store): Pros: discoverable and convenient when many components need the same view state. Cons: can hide dependencies and increase re-renders.  
+- URL/query-string or route-driven UI state: Pros: shareable/bookmarkable; Cons: heavier and not always necessary.
+
+Open questions (for community input)  
+- When should UI state be lifted to a parent vs. put into shared state (Context or otherwise)? What concrete heuristics should we use?  
+- Should components expose a controlled API by default (even if initially local)?  
+- Are there specific coupling/synchronization problems we should prioritize fixing now? (e.g., `TodoList` rendering different results when filter is updated)  
+- How should we document component contracts so newcomers can discover what state is available and where it lives?
+
+How to contribute / what to provide  
+- Post a minimal repro showing the current problem (link to `FilterBar.jsx` + `TodoList.jsx`).  
+- Propose or submit a micro-PR that converts one UI state to a different pattern (controlled → lifted, or local → Context) and measures developer ergonomics and testability.  
+- Share examples from other small apps you find clear and approachable.
+
+---
+
+## Topic 3 — Performance Considerations & Timing of Optimization ⚡️⏳
+Why discuss now  
+- Current patterns recalculate derived data on every render and persist to `localStorage` on every change. No user-facing issues yet, but we should agree on observability and thresholds before tech debt compounds.
+
+Perspectives & trade‑offs  
+- Defer-optimization stance: keep code simple and readable; optimize only when there is measurable pain.  
+- Proactive-optimization stance: introduce lightweight patterns early (memoization, debounced persistence) to prevent common scaling pitfalls.  
+- Complexity cost: optimizations can add subtle bugs and raise the contributor learning curve.
+
+Open questions (requesting empirical input)  
+- What measurable thresholds should trigger optimization work? (examples: render time > X ms on N todos; localStorage write time > Y ms; memory usage)  
+- Which optimizations are "low-risk, high-value" for this codebase (e.g., debounce localStorage writes, memoize derived lists, virtualization for lists)?  
+- How should performance be tested/validated in PRs (benchmarks, screenshots, CI micro-benchmarks)?  
+- When is a change worth adding to the public API vs. keeping it internal?
+
+How to contribute / what to provide  
+- Share simple benchmarks: e.g., render time with 1k todos, localStorage write timing, CI-friendly microbenchmark (a small script).  
+- Open PRs that implement a single, well-documented optimization with before/after numbers and tests.  
+- If you prefer caution, propose an instrumentation-first plan (add metrics + gather data over two weeks).
+
+---
+
+## How to participate — quick checklist & reply template 🧭
+Please keep replies short and evidence-focused. Helpful contributions include a short repro, a tiny PR (<200 LOC), or benchmark numbers.
+
+Reply template (copy, paste, fill):
+- Role/experience: (beginner / regular contributor / maintainer)  
+- Opinion in one sentence: (why)  
+- Evidence: (link to PR/issue/mini-repro / benchmark numbers)  
+- Suggested next step: (doc snippet / small RFC / prototype PR)
+
+Who should weigh in
+- People who recently changed state boundaries (authors of `TodoContext.jsx`, `FilterBar.jsx`, `TodoList.jsx`)  
+- Contributors who have implemented features that needed cross-component coordination  
+- New contributors — please share what confused you while onboarding
+
+Proposed cadence (for alignment, not a decision)  
+- Collect initial replies for 2 weeks → summarize themes → request 1–2 short proposals/RFCs based on feedback.
+
+---
+
+## Closing — collaboration goals (short) 🌱
+- Surface common pain points and small, testable proposals.  
+- Prioritize clarity, discoverability, and low-friction contributions over premature standardization.  
+- Use this thread to collect evidence (repros, numbers, micro-PRs) so we can make well-informed, incremental decisions together.
+
+Thank you — looking forward to short, practical examples and measurements from folks of all experience levels. Please tag your reply with the topic number (1 / 2 / 3) and include any small PRs or benchmarks you have.
